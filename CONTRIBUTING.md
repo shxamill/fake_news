@@ -14,14 +14,14 @@ Activate the virtual environment before installing or running the application. R
 
 ## Before opening a pull request
 
-- Run python -m compileall -q app.
+- Run python -m pytest (install it with python -m pip install pytest).
 - Test empty input and a few ordinary text inputs.
 - Check behavior when web search is unavailable.
 - Keep inference preprocessing consistent with model training.
 - Do not describe a prediction as proof that a claim is true or false.
 - Do not commit credentials, private datasets, or user-submitted text.
 
-There is currently no dedicated automated unit-test suite. New inference and preprocessing behavior should include tests.
+Tests live in tests/. New inference and preprocessing behavior should include tests.
 
 ## Model artifacts
 

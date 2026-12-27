@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The saved model was trained with this version. Retrain before upgrading.
+      - dependency-name: scikit-learn
     groups:
       non-breaking-python:
         applies-to: version-updates

@@ -1,7 +1,6 @@
-streamlit==1.67.0
-scikit-learn==1.9.1
-numpy
+streamlit==1.68.0
+scikit-learn==1.6.1
 pandas
-wikipedia
 requests
-duckduckgo-search
+ddgs
+wikipedia
