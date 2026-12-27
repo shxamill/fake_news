@@ -1,91 +1,71 @@
-# Fake News Detection System
+# Fake news classifier
 
 [![CI](https://github.com/shxamill/fake_news/actions/workflows/ci.yml/badge.svg)](https://github.com/shxamill/fake_news/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A Streamlit application that uses a trained text-classification model to estimate whether submitted news text resembles the examples labelled as fake or real during training. The app also attempts to retrieve related context from live news search and Wikipedia.
+A text classifier that scores 98.99% on its test set, and an app that shows why that number is misleading.
 
-## Important limitation
+Paste an article and the app shows the score and the words that decided it. The model is TF-IDF with logistic regression, trained with scikit-learn on the ISOT fake news dataset.
 
-This is an educational machine-learning project, not a reliable fact-checking authority. A model prediction or a search result does not prove that a claim is true or false. Verify important claims against independent, reputable primary sources before acting on them.
+You can also try the classifier in the browser on [my portfolio](https://shxamill.vercel.app).
 
-## Features
+## What the accuracy hides
 
-- Text input for a news article or social post.
-- Text preprocessing before vectorization.
-- A saved scikit-learn classifier and TF-IDF vectorizer.
-- A supplementary attempt to find related news and reference material online.
+The model reached 98.99% accuracy on 8,978 test articles. When I looked at its weights, the strongest clue was not about truth at all. It was the word **"reuters"**, with a weight of 24.4. The next strongest, "said", has 17.2.
 
-External search depends on third-party services and network availability; it may return no results or irrelevant context.
+The dataset explains it. Its real articles come from Reuters, and nearly all of them open with a line such as "WASHINGTON (Reuters)". The fake ones almost never do. A [2026 study of the same dataset](https://e-journal.hamzanwadi.ac.id/index.php/edumatic/article/view/37418) found the tag in about 99.2% of real articles and 0.04% of fake ones, so a one-line rule reaches about 99.6% there.
 
-## Tech stack
+So the model mostly learned to recognise a news agency's house style. This is called data leakage, and a random train/test split can't reveal it, because the clue is in both halves.
 
-- Python
-- Streamlit
-- scikit-learn
-- TF-IDF text features
-- DuckDuckGo search and Wikipedia lookups
+The app makes it easy to see. This claim about the moon landing is false both times. Adding "WASHINGTON (Reuters) -" to the start lifts its score from 21% to 94%:
 
-## Getting started
-
-Use Python 3.11 or another version supported by the dependencies.
-
-~~~bash
-python -m venv .venv
-~~~
-
-Activate the environment:
-
-~~~bash
-# Linux / macOS
-source .venv/bin/activate
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-~~~
-
-Install dependencies:
-
-~~~bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-~~~
-
-Run the application from the repository root so the relative model paths resolve:
-
-~~~bash
-streamlit run app/app.py
-~~~
-
-Streamlit prints the local URL in the terminal.
-
-## Repository structure
-
-| Path | Purpose |
+| The claim | The same claim, with a Reuters dateline |
 | --- | --- |
-| app/app.py | Streamlit user interface and inference flow |
-| model/fake_news_model.pkl | Trained classifier |
-| model/tfidf.pkl | Fitted TF-IDF vectorizer |
-| notebooks/ | Data preparation and model-training notebooks |
-| requirements.txt | Python dependencies |
+| ![The false claim scores 21%](docs/without-reuters.png) | ![The same false claim scores 94% once Reuters is added](docs/with-reuters.png) |
 
-## Development checks
+A test in `tests/test_classifier.py` records this behaviour.
 
-There is no dedicated automated test suite yet. A basic syntax check is:
+**Next step:** remove the agency tag, train again, and test on articles from other sources.
 
-~~~bash
-python -m compileall -q app
-~~~
+## Run it
 
-When changing preprocessing or inference behavior, compare it with the preprocessing used to train the saved model and add tests before relying on the result.
+You need Python 3.12.
 
-## Model and data safety
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+streamlit run app/app.py
+```
 
-Only load the committed pickle files when you trust their source. Python pickle deserialization can execute code; never load model files supplied by an untrusted person. Do not commit private datasets, credentials, or personal information.
+Run the tests:
 
-## Contribution and support
+```bash
+python -m pip install pytest
+python -m pytest
+```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SUPPORT.md](SUPPORT.md).
+## Privacy
 
-## License
+The classifier runs on your computer. "Also ask a chatbot" is off by default. If you turn it on, your text is sent to DuckDuckGo, Wikipedia and pollinations.ai, so don't use it for anything private.
 
-This project is licensed under the [MIT License](LICENSE).
+## Limits
+
+- It does not check facts, as the moon landing example shows. A high score means the writing resembles the real articles it was trained on.
+- It was trained on English news, mostly politics and world news. Other topics and short posts score poorly.
+- The chatbot's opinion can be wrong. The app shows the search results it was given so you can check.
+
+## Files
+
+| Path | What it holds |
+| --- | --- |
+| `app/app.py` | The Streamlit page |
+| `app/classifier.py` | Cleaning, scoring and word contributions |
+| `model/` | The trained model and vectorizer |
+| `notebooks/` | Data preparation and training |
+| `tests/` | Tests for the classifier |
+
+Only load pickle files you trust, because loading one can run code.
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under the [MIT License](LICENSE). This began as a TCS iON industry project.
